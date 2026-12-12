@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гар бичиг</title>
+<meta name="claude:search" content="A text to handwriting converter built for Cyrillic, including the Mongolian letters Ө and Ү. Type or paste text, choose a handwriting style, ink colour and lined, grid or plain paper, and it renders realistic notebook pages with natural wobble. Pages can be saved as PNG images or a single PDF. Similar to online handwriting generators for notes and letters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Bad+Script&family=Balsamiq+Sans&family=Caveat:wght@400..700&family=Comforter&family=Klee+One&family=LXGW+WenKai+TC&family=Marck+Script&family=Neucha&family=Pacifico&family=Pangolin&family=Playpen+Sans:wght@300..700&family=Shantell+Sans:wght@300..700&family=Underdog&family=Yomogi&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8ecf6,#0d1230);--band:#1f2f86;--card:light-dark(#fff,#18204a);--ink:light-dark(#151a33,#e9ecfb);--mute:light-dark(#5a6180,#a7aed0);--line:light-dark(#cdd3e6,#2c3670);--acc:#ffd84d;--sel:#1f2f86;--selbg:light-dark(#e6eaff,#26327a);--desk:light-dark(#d6dced,#080c22);--sub:#cdd6ff;--tf:Caveat;--btn:#1f2f86;--btnink:#fff}
+/* 3 looks: ink (default), chalk, berry */
+:root[data-skin=chalk]{--bg:light-dark(#e7efe9,#0c1a14);--band:#1d4a3a;--card:light-dark(#fff,#13271f);--ink:light-dark(#132a20,#e6f2ec);--mute:light-dark(#51695d,#9fbcad);--line:light-dark(#c9dbd1,#24463a);--acc:#ff8a5c;--sel:#1d4a3a;--selbg:light-dark(#dcefe5,#1e4335);--desk:light-dark(#cfded5,#07120d);--sub:#c6e3d5;--tf:Pangolin;--btn:#1d4a3a}
+:root[data-skin=berry]{--bg:light-dark(#f8ecf2,#1c0d16);--band:#b23a6e;--card:light-dark(#fff,#2a1422);--ink:light-dark(#3a1228,#f9e8f1);--mute:light-dark(#7d5068,#cfa6bb);--line:light-dark(#ecd0de,#4a2238);--acc:#6fd6c4;--sel:#b23a6e;--selbg:light-dark(#fbe1ee,#4a1d35);--desk:light-dark(#efd9e4,#12070e);--sub:#ffd6e8;--tf:Pacifico;--btn:#b23a6e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band) repeating-linear-gradient(transparent 0 33px,#ffffff14 33px 34px);color:#fff;padding:18px 16px 20px;border-bottom:4px solid var(--acc)}
+header div{max-width:1440px;margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px}
+h1{font:700 clamp(32px,5vw,46px)/1.1 var(--tf),cursive;margin:0}
+h1 b{font-weight:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:.1em;text-underline-offset:.14em;text-decoration-skip-ink:none}
+header p{margin:0;color:var(--sub);max-width:60ch;font-size:15px}
+.lang{margin-left:auto;display:flex;gap:4px;align-self:center}
+.lang button{min-height:38px;min-width:48px;border-radius:99px;border:2px solid #ffffff59;background:transparent;color:#fff;font-weight:600;font-size:14px}
+.lang button[aria-pressed=true]{background:#fff!important;color:var(--band);border-color:#fff!important}
+@media(min-width:1000px){header{padding:12px 20px 14px}}
+</style>
+<header><div><h1 id="h1">Текстээ <b>гар бичиг</b> болго</h1><p data-t="sub">Монгол Ө, Ү үсэгтэй бүрэн ажиллана · Зураг, PDF-ээр татна</p><div class="lang" role="group" aria-label="Language / Хэл"><button type="button" data-l="mn">MN</button><button type="button" data-l="en">EN</button></div></div></header>
+
+<style>
+main{max-width:1440px;margin:auto;padding:14px 16px 40px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#ctl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:16px;box-shadow:0 1px 2px #0b15400f,0 8px 24px #0b15400d}
+.col{display:grid;gap:14px;align-content:start}
+label,.lb{font-weight:600;font-size:14px;display:block;margin-bottom:5px}
+textarea{width:100%;min-height:150px;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;resize:vertical}
+.note{font-size:13px;color:var(--mute);margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fonts button{border:2px solid var(--line);background:transparent;border-radius:10px;padding:3px 7px;min-height:46px;text-align:start;transition:border-color .15s,background .15s,transform .15s}
+.fonts button span{display:block;font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden}
+.fonts button small{display:block;font-size:13px;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fonts button:hover,.seg button:hover,.inks button:hover,.skins button:hover{border-color:light-dark(#9aa6d6,#4a58a8)}
+.fonts button:active,.seg button:active{transform:scale(.97)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:2px solid var(--line);background:transparent;border-radius:99px;padding:0 8px;min-height:42px;font-size:14px;transition:border-color .15s,background .15s,transform .15s}
+.inks{display:flex;gap:8px}
+.inks button{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center;padding:0}
+.inks i{width:24px;height:24px;border-radius:50%}
+[aria-pressed=true]{border-color:var(--sel)!important;background:var(--selbg)!important}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--sel) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--sel)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:var(--card);border:3px solid var(--sel);box-shadow:0 2px 6px #0b154033;transition:transform .15s,box-shadow .15s}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--sel);box-shadow:0 2px 6px #0b154033;transition:transform .15s}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range]:hover::-moz-range-thumb,input[type=range]:active::-moz-range-thumb{transform:scale(1.12)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--acc)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px var(--acc)}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+.sliders{display:grid;gap:4px;background:light-dark(color-mix(in srgb,var(--bg) 70%,#fff),color-mix(in srgb,var(--card) 70%,#000));border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l o" "r r" "n n";align-items:center;column-gap:8px}
+.sl label{grid-area:l;margin:0}.sl input{grid-area:r}.sl output{grid-area:o;justify-self:end;min-width:3.3em;text-align:center;padding:2px 8px;border-radius:99px;background:var(--selbg);color:var(--sel);font-size:13px;font-weight:600;white-space:nowrap}.sl .note{grid-area:n}
+@media(min-width:1000px){
+ main{grid-template-columns:minmax(560px,620px) minmax(0,1fr);padding:12px 20px 30px}
+ #ctl{grid-template-columns:minmax(0,.92fr) minmax(0,1.25fr);gap:12px 18px;position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
+ .col{gap:12px}
+ #ctl textarea{height:calc(100vh - 500px);min-height:110px;max-height:320px}
+ .sl{grid-template-columns:7.4em minmax(0,1fr) auto;grid-template-areas:"l r o";min-height:34px}
+ .sl label{font-size:13.5px;line-height:1.2}
+ #ctl input[type=range]{height:30px}
+ .sl .note{display:none}
+ .fonts button{min-height:44px}
+ .fonts{gap:5px}
+}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;background:var(--btn);color:var(--btnink)}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.skins button{border:2px solid var(--line);background:transparent;border-radius:12px;padding:5px 2px;min-height:54px;font-size:13px;display:grid;justify-items:center;gap:3px}.skins i{display:flex;width:32px;height:18px;border-radius:6px;overflow:hidden}.skins i b{flex:1}
+</style>
+<main>
+<section id="ctl" aria-label="Тохиргоо" data-ta="settings">
+ <div class="col">
+  <div><label for="txt" data-t="text">Текст</label><textarea id="txt"></textarea><p class="note" id="sm" data-t="sample">Жишээ текст — өөрийнхөөрөө солиорой.</p></div>
+  <div><span class="lb" data-t="look">Загвар</span><div class="skins" id="skins"></div></div>
+  <div><span class="lb" data-t="ink">Бэхний өнгө</span><div class="inks" id="inks"></div></div>
+  <div><span class="lb" data-t="paper">Цаас</span><div class="seg" id="papers"></div></div>
+  <button class="btn alt" id="reroll" type="button" data-t="reroll">Дахин бичүүлэх</button>
+ </div>
+ <div class="col">
+  <div><span class="lb" data-t="style">Бичгийн хэв маяг</span><div class="fonts" id="fonts"></div></div>
+  <div class="sliders">
+  <div class="sl"><label for="size" data-t="size">Үсгийн хэмжээ</label><input type="range" id="size" min="30" max="70" step="1"><output id="sizeo"></output></div>
+  <div class="sl"><label for="lh" data-t="lh">Мөрийн зай</label><input type="range" id="lh" min="1.2" max="2.4" step="0.05"><output id="lho"></output></div>
+  <div class="sl"><label for="mix" data-t="mix">Фонт холих</label><input type="range" id="mix" min="0" max="0.5" step="0.05"><output id="mixo"></output><p class="note" id="mixn"></p></div>
+  <div class="sl"><label for="pres" data-t="pres">Үзэгний даралт</label><input type="range" id="pres" min="0" max="1" step="0.05"><output id="preso"></output></div>
+  <div class="sl"><label for="wob" data-t="wob">Жинхэнэ байдал</label><input type="range" id="wob" min="0" max="1" step="0.05"><output id="wobo"></output></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#out{display:grid;gap:12px;align-content:start;background:var(--desk);border-radius:18px;padding:0 clamp(12px,3vw,34px) 34px;box-shadow:inset 0 2px 10px #0b154014}
+.bar{position:sticky;top:0;z-index:2;background:var(--desk);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 0 10px;border-radius:18px 18px 0 0}
+.bar h2{font-size:18px;margin:0}
+#msg{font-size:14px;color:var(--mute);min-height:1.5em;margin-top:-8px}
+figure{margin:0;display:grid;gap:8px}
+figure img{width:100%;height:auto;display:block;border-radius:3px;box-shadow:0 1px 2px #0003,0 6px 12px #0b154022,0 24px 44px #0b154030;background:#fbfbf6;transform:rotate(-.35deg)}
+figure:nth-child(even) img{transform:rotate(.3deg)}
+#pages{max-width:860px;width:100%;margin-inline:auto}
+figcaption{font-size:14px;color:var(--mute)}
+</style>
+<section id="out" aria-label="Үр дүн" data-ta="result">
+ <div class="bar"><h2 id="cnt">Хуудас</h2><div class="act"><button class="btn alt" id="png" type="button" hidden data-t="png">Зураг татах</button><button class="btn" id="pdf" type="button" hidden data-t="pdf">PDF татах</button></div></div>
+ <div id="msg" role="status"></div>
+ <div id="pages" style="display:grid;gap:22px"></div>
+</section>
+</main>
+
+<style>
+footer{max-width:1440px;margin:0 auto;padding:18px 20px 30px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+footer p{margin:0}
+footer p:first-child{max-width:80ch;line-height:1.5}
+footer b{color:var(--ink);font-weight:600}
+.give{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:0;border-radius:99px;min-height:40px;padding:0 18px;font-weight:600;font-size:14px;background:var(--acc);color:#1b1b1f;box-shadow:0 2px 8px #0b154022;transition:transform .15s}
+.give:hover{transform:translateY(-1px)}
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 24px 60px #0b15404d}
+dialog::backdrop{background:#0b154066;backdrop-filter:blur(2px)}
+.dh{background:var(--band);color:#fff;padding:18px 20px;border-bottom:4px solid var(--acc)}
+.dh h3{margin:0;font:700 30px/1.1 var(--tf),cursive}
+.dh p{margin:6px 0 0;color:var(--sub);font-size:14px}
+.db{padding:14px 20px 18px;display:grid;gap:10px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.kv span{font-size:13px;color:var(--mute);grid-column:1}
+.kv strong{grid-column:1;font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kv button{grid-column:2;grid-row:1/3;border:2px solid var(--line);background:transparent;border-radius:10px;min-height:40px;padding:0 12px;font-size:14px;font-weight:600}
+.kv button.ok{border-color:var(--sel);background:var(--selbg);color:var(--sel)}
+.df{display:flex;justify-content:flex-end;padding:0 20px 18px}
+</style>
+<footer><p><b data-t="title">Гар бичиг</b> · <span data-t="f1">Энэ хэрэгсэл бүрэн үнэгүй. Зар сурталчилгаагүй, таны мэдээллийг хадгалахгүй, хэнд ч худалдахгүй. Танд хэрэг болсон бол бүтээгчийг хандиваар дэмжээрэй ♥</span><br><button class="give" id="give" type="button">♥ <span data-t="give">Дэмжих</span></button></p><p><span data-t="f2">Фонт: Google Fonts (SIL Open Font License)</span> · © 2026 Nyambaatar Sersendemid</p></footer>
+
+<dialog id="dlg" aria-labelledby="dt">
+ <div class="dh"><h3 id="dt" data-t="dt">Бүтээгчийг дэмжих</h3><p data-t="dp">Хандивыг доорх данс руу шилжүүлнэ үү. Баярлалаа!</p></div>
+ <div class="db">
+  <div class="kv"><span data-t="kbank">Банк</span><strong data-t="bank">Хаан банк</strong></div>
+  <div class="kv"><span data-t="kname">Хүлээн авагч</span><strong>Бадмаараг</strong></div>
+  <div class="kv"><span data-t="knum">Дансны дугаар</span><strong id="acc">5251544970</strong><button type="button" data-copy="5251544970" data-t="copy">Хуулах</button></div>
+  <div class="kv"><span>IBAN</span><strong>MN28 0005 0052 5154 4970</strong><button type="button" data-copy="MN280005005251544970" data-t="copy">Хуулах</button></div>
+  <div class="kv"><span data-t="kref">Гүйлгээний утга</span><strong data-t="ref">Гар бичиг хандив</strong></div>
+ </div>
+ <div class="df"><button class="btn" id="dclose" type="button" data-t="close">Хаах</button></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const SAMPLE_EN='Hello!\nThis text was typed on a computer, but it looks handwritten, doesn\'t it?\n\nEvery letter is a little different and every line a little crooked, just like a real notebook.\n\nCyrillic works too: Сайн уу! Өглөө, Үнэн.';
+const SAMPLE='Сайн байна уу!\nӨнөөдөр цаг агаар үнэхээр сайхан байна. Энэ текстийг компьютер бичсэн ч яг л гараар бичсэн мэт харагдаж байна уу?\n\nҮсэг бүр бага зэрэг өөр, мөр бүр жаахан хазгай — жинхэнэ дэвтэр шиг.\n\nHello! Latin letters work too.';
+/* g: mixing group (similar fonts only). full:false = no Ө/Ү, drawn by the app. v: [base weight, pressure range]. sw: pen width for drawn bars */
+const FONTS=[
+ {n:'Caveat',t:'Чөлөөт',e:'Casual',g:'A',v:[400,300],syn:'Өө',sw:.055,trim:.13},
+ {n:'Neucha',t:'Энгийн',e:'Simple',g:'A',full:false,sw:.065},
+ {n:'Bad Script',t:'Бичмэл',e:'Cursive',g:'C',syn:'Үү',sw:.05},
+ {n:'Marck Script',t:'Гоё бичмэл',e:'Fancy cursive',g:'C',full:false,sw:.05},
+ {n:'Pangolin',t:'Хэвлэмэл',e:'Print',g:'B'},
+ {n:'Playpen Sans',t:'Сурагч',e:'Schoolkid',g:'B',v:[400,250],syn:'Үү',sw:.07},
+ {n:'Shantell Sans',t:'Маркер',e:'Marker',g:'B',v:[400,250]},
+ {n:'Balsamiq Sans',t:'Тэмдэглэл',e:'Notes',g:'B'},
+ {n:'LXGW WenKai TC',t:'Цэвэрхэн үзэг',e:'Neat pen',g:'D'},
+ {n:'Klee One',t:'Нарийн үзэг',e:'Fine pen',g:'D',full:false,sw:.05,ls:-.4},
+ {n:'Yomogi',t:'Харандаа',e:'Pencil',g:'D',full:false,sw:.05,ls:-.4},
+ {n:'Underdog',t:'Хөгжилтэй',e:'Playful',g:'E1',full:false,sw:.06},
+ {n:'Amatic SC',t:'Өндөр нарийн',e:'Tall & thin',g:'E2',full:false,sw:.045,px:1.75,caps:1},
+ {n:'Comforter',t:'Уран бичлэг',e:'Calligraphy',g:'E3',full:false,sw:.035,px:1.75,trim:.22},
+ {n:'Pacifico',t:'Бийр',e:'Brush',g:'E4',syn:'ү',sw:.09}];
+const INKS=[['blue','Цэнхэр','#1d3fa8','Blue'],['black','Хар','#1d1d24','Black'],['red','Улаан','#b3261e','Red'],['green','Ногоон','#1f6b3a','Green'],['purple','Ягаан','#6a2c91','Purple']];
+const SKINS=[['ink','Бэх','#1f2f86','#ffd84d','Ink'],['chalk','Самбар','#1d4a3a','#ff8a5c','Chalk'],['berry','Жимс','#b23a6e','#6fd6c4','Berry']];
+const PAPERS=[['lined','Шугамтай','Lined'],['grid','Нүдтэй','Grid'],['plain','Цэвэр','Plain']];
+const SYN={'Ү':'V','ү':'v','Ө':'O','ө':'o'};
+const W=1240,H=1754;
+const TX={
+ mn:{h1:'Текстээ <b>гар бичиг</b> болго',sub:'Монгол Ө, Ү үсэгтэй бүрэн ажиллана · Зураг, PDF-ээр татна',settings:'Тохиргоо',result:'Үр дүн',text:'Текст',sample:'Жишээ текст — өөрийнхөөрөө солиорой.',look:'Загвар',ink:'Бэхний өнгө',paper:'Цаас',reroll:'Дахин бичүүлэх',style:'Бичгийн хэв маяг',size:'Үсгийн хэмжээ',lh:'Мөрийн зай',mix:'Фонт холих',pres:'Үзэгний даралт',wob:'Жинхэнэ байдал',png:'Зураг татах',pdf:'PDF татах',hello:'Сайн уу',
+  pages:n=>`${n} хуудас`,page:i=>`Хуудас ${i}`,alt:i=>`Гар бичгийн хуудас ${i}`,mixing:'Хольж буй фонт: ',nomix:'Энэ хэв маягт ижил төстэй фонт байхгүй.',saving:(i,n)=>`Хуудас ${i}/${n} хадгалж байна…`,saved:'Хадгаллаа.',pdfwait:'PDF сан ачааллаж байна, дахин дарна уу.',hold:'Хадгалахын тулд зураг дээр удаан дарж хадгална уу.',declined:'Цуцаллаа.',rate:'Түр хүлээгээд дахин оролдоно уу.',host:'Энэ апп дотор хадгалах боломжгүй — хөтөч (browser) дээр нээнэ үү.',fail:'Хадгалж чадсангүй.',file:'gar-bichig',title:'Гар бичиг',f1:'Энэ хэрэгсэл бүрэн үнэгүй. Зар сурталчилгаагүй, таны мэдээллийг хадгалахгүй, хэнд ч худалдахгүй. Танд хэрэг болсон бол бүтээгчийг хандиваар дэмжээрэй ♥',f2:'Фонт: Google Fonts (SIL Open Font License)',give:'Дэмжих',dt:'Бүтээгчийг дэмжих',dp:'Хандивыг доорх данс руу шилжүүлнэ үү. Баярлалаа!',kbank:'Банк',bank:'Хаан банк',kname:'Хүлээн авагч',knum:'Дансны дугаар',kref:'Гүйлгээний утга',ref:'Гар бичиг хандив',copy:'Хуулах',copied:'Хуулсан ✓',close:'Хаах'},
+ en:{h1:'Turn text into <b>handwriting</b>',sub:'Full Cyrillic support, including Mongolian Ө and Ү · Save as picture or PDF',settings:'Settings',result:'Result',text:'Text',sample:'Sample text — replace it with your own.',look:'Look',ink:'Ink colour',paper:'Paper',reroll:'Rewrite',style:'Handwriting style',size:'Letter size',lh:'Line spacing',mix:'Font mixing',pres:'Pen pressure',wob:'Realism',png:'Save picture',pdf:'Save PDF',hello:'Hello',
+  pages:n=>n===1?'1 page':`${n} pages`,page:i=>`Page ${i}`,alt:i=>`Handwritten page ${i}`,mixing:'Mixing fonts: ',nomix:'No similar fonts to mix with this style.',saving:(i,n)=>`Saving page ${i}/${n}…`,saved:'Saved.',pdfwait:'PDF library is loading, please tap again.',hold:'To save, press and hold a page image.',declined:'Cancelled.',rate:'Please wait a moment and try again.',host:'Saving isn\'t available in this app — open it in a browser.',fail:'Could not save.',file:'handwriting',title:'Handwriting',f1:'This tool is completely free. No ads, and your data is never stored or sold. If it helped you, please consider supporting the creator with a donation ♥',f2:'Fonts: Google Fonts (SIL Open Font License)',give:'Support',dt:'Support the creator',dp:'Send your donation to the account below. Thank you!',kbank:'Bank',bank:'Khan Bank',kname:'Account holder',knum:'Account number',kref:'Transfer note',ref:'Handwriting donation',copy:'Copy',copied:'Copied ✓',close:'Close'}};
+let st={lang:'mn',skin:'ink',text:SAMPLE,font:0,ink:'blue',paper:'lined',size:46,lh:1.6,wob:0.6,mix:0.2,pres:0.5,seed:7};
+try{const o=JSON.parse(localStorage.getItem('hw1')||'{}');if(o.text)st.text=o.text;Object.assign(st,JSON.parse(localStorage.getItem('hw2')||'{}'))}catch(e){}
+if(!FONTS[st.font])st.font=0;
+if(!TX[st.lang])st.lang='mn';
+const t=(k,...a)=>{const v=TX[st.lang][k];return typeof v==='function'?v(...a):v};
+if(!['ink','chalk','berry'].includes(st.skin))st.skin='ink';
+const save=()=>{try{localStorage.setItem('hw2',JSON.stringify(st))}catch(e){}};
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const partners=i=>FONTS.map((f,j)=>j).filter(j=>j!==i&&FONTS[j].g===FONTS[i].g);
+
+/* controls */
+const EN=st=>st.lang==='en';
+function build(){
+$('#fonts').innerHTML=FONTS.map((f,i)=>`<button type="button" data-i="${i}"><span style="font-family:'${f.n}',cursive;letter-spacing:${EN(st)?0:f.ls||0}em">${t('hello')}</span><small>${EN(st)?f.e:f.t}</small></button>`).join('');
+$('#inks').innerHTML=INKS.map(([k,m,c,e])=>{const n=EN(st)?e:m;return`<button type="button" data-k="${k}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`}).join('');
+$('#skins').innerHTML=SKINS.map(([k,m,a,b,e])=>`<button type="button" data-k="${k}"><i><b style="background:${a}"></b><b style="background:${b}"></b></i>${EN(st)?e:m}</button>`).join('');
+$('#skins').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.skin=b.dataset.k;sync();save()}});
+$('#papers').innerHTML=PAPERS.map(([k,m,e])=>`<button type="button" data-k="${k}">${EN(st)?e:m}</button>`).join('');
+ document.documentElement.lang=st.lang;document.title=t('title');$('#h1').innerHTML=t('h1');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.lang));
+}
+build();
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===st.lang)return;
+ const was=st.text;st.lang=b.dataset.l;
+ if(was===SAMPLE||was===SAMPLE_EN){st.text=st.lang==='en'?SAMPLE_EN:SAMPLE;$('#txt').value=st.text}
+ build();sync();save();queue()});
+const sync=()=>{
+ document.documentElement.dataset.skin=st.skin;
+ document.querySelectorAll('#skins button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.skin));
+ document.querySelectorAll('#fonts button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===st.font));
+ document.querySelectorAll('#inks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.ink));
+ document.querySelectorAll('#papers button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.paper));
+ $('#size').value=st.size;$('#sizeo').textContent=st.size;
+ $('#lh').value=st.lh;$('#lho').textContent=(+st.lh).toFixed(2);
+ $('#wob').value=st.wob;$('#wobo').textContent=Math.round(st.wob*100)+'%';
+ $('#pres').value=st.pres;$('#preso').textContent=Math.round(st.pres*100)+'%';
+ const p=partners(st.font);
+ $('#mix').value=st.mix;$('#mix').disabled=!p.length;
+ $('#mixo').textContent=p.length?Math.round(st.mix*100)+'%':'—';$('#mixo').title=$('#mix').title=p.length?t('mixing')+p.map(j=>FONTS[j].n).join(', '):t('nomix');
+ $('#mixn').textContent=p.length?t('mixing')+p.map(j=>FONTS[j].n).join(', '):t('nomix');
+ $('#sm').hidden=st.text!==SAMPLE&&st.text!==SAMPLE_EN;
+ document.querySelectorAll('input[type=range]').forEach(i=>i.style.setProperty('--p',((i.value-i.min)/(i.max-i.min)*100)+'%'));
+};
+$('#txt').value=st.text;
+const changed=()=>{sync();save();queue()};
+$('#txt').addEventListener('input',e=>{st.text=e.target.value;changed()});
+$('#fonts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.font=+b.dataset.i;changed()}});
+$('#inks').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.ink=b.dataset.k;changed()}});
+$('#papers').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.paper=b.dataset.k;changed()}});
+for(const id of ['size','lh','wob','mix','pres'])$('#'+id).addEventListener('input',e=>{st[id]=+e.target.value;changed()});
+$('#reroll').addEventListener('click',()=>{st.seed=(Math.random()*1e9)|0;changed()});
+
+/* metrics: x-height and cap height per font, so mixed fonts share one letter height */
+const meas=document.createElement('canvas').getContext('2d');
+const MET={};
+function met(i){
+ if(MET[i])return MET[i];
+ meas.font=`100px "${FONTS[i].n}"`;
+ const x=meas.measureText('х').actualBoundingBoxAscent/100||.45,c=meas.measureText('Н').actualBoundingBoxAscent/100||.7;
+ return MET[i]={xh:x,cap:c,fw:meas.measureText('и').width/100>.8};
+}
+/* probe: measure real pen thickness, slant and O/o ink edges by drawing letters off-screen */
+const PRB={};
+function probe(i){
+ if(PRB[i])return PRB[i];
+ const F=FONTS[i],S=200,cv=document.createElement('canvas');cv.width=cv.height=S*2;
+ const c=cv.getContext('2d',{willReadFrequently:true});c.font=`${S}px "${F.n}"`;
+ const X0=S*.5,BY=S*1.4,m=met(i);
+ const runs=(ch,yy)=>{c.clearRect(0,0,S*2,S*2);c.fillText(ch,X0,BY);const d=c.getImageData(0,Math.round(BY+yy),S*2,1).data,o=[];let a=-1;
+  for(let x=0;x<=S*2;x++){const on=x<S*2&&d[x*4+3]>110;if(on&&a<0)a=x;if(!on&&a>=0){o.push([(a-X0)/S,(x-X0)/S]);a=-1}}return o};
+ let sw=F.sw||.06,k=0;
+ const lo=runs('i',-m.xh*S*.25),hi=runs('i',-m.xh*S*.7);
+ if(lo.length===1&&hi.length===1){sw=clamp(lo[0][1]-lo[0][0],.025,.14);k=clamp(((hi[0][0]+hi[0][1])-(lo[0][0]+lo[0][1]))/2/(m.xh*.45),-.1,.5)}
+ const edge=(ch,h)=>{const yy=-h*S/2,r=runs(ch,yy);return r.length?[r[0][0],r.at(-1)[1],yy/S]:[0,h*.8,yy/S]};
+ return PRB[i]={sw,k,O:edge('O',m.cap),o:edge('o',m.xh)};
+}
+const pxOf=i=>FONTS[i].px?st.size*FONTS[i].px:clamp(st.size*.5/met(i).xh,st.size*.75,st.size*1.9);
+
+const L=170,R=W-95,T=200,B=H-120;
+function glyph(ch,fi,r,pr){
+ const F=FONTS[fi],px=pxOf(fi),w=st.wob;
+ const wt=F.v?Math.round(clamp(F.v[0]+(pr-.4)*F.v[1]*st.pres*.6,300,700)/10)*10:400;
+ const f=`${wt} ${px}px "${F.n}"`;meas.font=f;
+ const s=1+(r()-.5)*.12*w;
+ const g={f,d:ch,s,sx:1,sy:1,rot:(r()-.5)*.08*w,dy:(r()-.5)*5*w,a:.78+r()*.22,pw:F.v?0:st.pres*px*.03*pr};
+ if(SYN[ch]&&(F.full===false||(F.syn||'').includes(ch))){
+  const pb=probe(fi),sw=pb.sw*px*Math.sqrt(wt/400),jt=()=>(r()-.5)*px*.03*(w+.3);
+  g.bw=sw*(1+st.pres*(pr-.5)*.4);
+  if(ch==='Ө'||ch==='ө'){
+   /* bar ends at the O's real ink edges, measured from the font */
+   const o=ch==='Ө'?pb.O:pb.o;g.d=SYN[ch];
+   const tr=(o[1]-o[0])*px*(F.trim||0);g.bar=[o[0]*px+sw*.35+tr,o[1]*px-sw*.35-tr,o[2]*px,jt()];
+  }else{
+   /* Ү / ү drawn as pen strokes in the font's own slant and line thickness */
+   const m=met(fi),big=ch==='Ү'||!!F.caps,top=(ch==='Ү'?m.cap:m.xh)*px,join=big?top*.45:top*.35,bot=big?0:m.xh*px*.8,wd=big?top*.68:top*.85;
+   const X=(x,y)=>x+sw*.7-pb.k*y,J=jt,mid=wd/2;
+   g.d='';
+   g.path=[
+    [X(0,-top),-top,X(mid*.55,-(top+join)/2)+J(),-(top+join)/2,X(mid,-join),-join],
+    [X(wd,-top),-top,X(wd-mid*.5,-(top+join)/2)+J(),-(top+join)/2,X(mid,-join),-join],
+    [X(mid,-join),-join,X(mid,(bot-join)/2)+J(),(bot-join)/2,X(mid,bot)+J()*.5,bot]];
+   g.adv=(wd+sw*1.4+px*.05+Math.max(0,pb.k)*top*.4)*s+(r()-.5)*2.5*w;
+   return g;
+  }
+ }
+ const mm=meas.measureText(g.d);
+ if(met(fi).fw&&g.d.trim()){g.ox=mm.actualBoundingBoxLeft+px*.05;g.adv=(mm.actualBoundingBoxLeft+mm.actualBoundingBoxRight+px*.1)*g.sx*s+(r()-.5)*2.5*w}
+ else g.adv=Math.max(mm.width,g.d.trim()?mm.actualBoundingBoxRight-px*.05:0)*g.sx*s+(r()-.5)*2.5*w;
+ return g;
+}
+function layout(lineH){
+ const r=rng(st.seed),w=st.wob,P=partners(st.font);
+ meas.font=`${pxOf(st.font)}px "${FONTS[st.font].n}"`;
+ const space=Math.max(meas.measureText(' ').width,st.size*.5);
+ const pages=[[]];let y=T,x,x0,slope,pr=.5;
+ const start=()=>{x0=x=L+(r()-.5)*10*w;slope=(r()-.5)*.014*w};
+ const nl=()=>{y+=lineH;if(y>B){pages.push([]);y=T}start()};
+ start();
+ st.text.replace(/\r/g,'').split('\n').forEach((p,pi)=>{
+  if(pi)nl();
+  p.split(/ +/).forEach(word=>{
+   const gl=[...word].map(ch=>{
+    pr=clamp(pr+(r()-.5)*.22,0,1);
+    const fi=P.length&&r()<st.mix?P[(r()*P.length)|0]:st.font;
+    return glyph(ch,fi,r,pr);
+   });
+   const ww=gl.reduce((a,g)=>a+g.adv,0);
+   if(x>x0+1&&x+ww>R)nl();
+   for(const g of gl){if(x+g.adv>R+12&&x>x0+1)nl();g.x=x;g.y=y+(x-x0)*slope;pages.at(-1).push(g);x+=g.adv}
+   x+=space*(.85+r()*.4*w);
+  });
+ });
+ return pages;
+}
+function paper(c,lineH,off,pr){
+ c.fillStyle='#fbfbf6';c.fillRect(0,0,W,H);
+ for(let i=0;i<2500;i++){c.fillStyle=`rgba(90,80,60,${pr()*.05})`;c.fillRect(pr()*W,pr()*H,1.5,1.5)}
+ if(st.paper==='lined'){
+  c.strokeStyle='#9fb6e0';c.lineWidth=2;
+  for(let y=T+off;y<H-40;y+=lineH){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  c.strokeStyle='#e58b8b';c.lineWidth=2.5;c.beginPath();c.moveTo(L-28,0);c.lineTo(L-28,H);c.stroke();
+ }else if(st.paper==='grid'){
+  const cell=lineH/2;c.strokeStyle='#b9c9e6';c.lineWidth=1.3;
+  for(let y=(T+off)%cell;y<H;y+=cell){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  for(let x=(L-28)%cell;x<W;x+=cell){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
+ }
+}
+let canv=[],urls=[],tok=0,timer;
+const queue=()=>{clearTimeout(timer);timer=setTimeout(render,160)};
+async function render(){
+ const my=++tok;
+ const use=[st.font,...(st.mix>0?partners(st.font):[])],sample=(st.text.slice(0,3000)||'а')+'ӨөҮүOoY';
+ try{await Promise.all(use.flatMap(i=>{const F=FONTS[i];return[400,...(F.v?[700]:[])].map(wt=>document.fonts.load(`${wt} 40px "${F.n}"`,sample))}))}catch(e){}
+ if(my!==tok)return;
+ const lineH=Math.round(Math.max(st.size,pxOf(st.font)*.85)*st.lh),pages=layout(lineH),ink=INKS.find(i=>i[0]===st.ink)[2];
+ canv=pages.map((g,pi)=>{
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const c=cv.getContext('2d');paper(c,lineH,st.size*.06,rng(99+pi));
+  c.fillStyle=c.strokeStyle=ink;c.textBaseline='alphabetic';c.lineCap=c.lineJoin='round';
+  c.shadowColor=ink;c.shadowBlur=.6;
+  for(const q of g){
+   c.save();c.globalAlpha=q.a;c.font=q.f;c.translate(q.x,q.y+q.dy);c.rotate(q.rot);c.scale(q.s*q.sx,q.s*q.sy);
+   const ox=q.ox||0;c.save();c.fillText(q.d,ox,0);
+   if(q.pw>.4){c.lineWidth=q.pw;c.strokeText(q.d,ox,0)}c.restore();
+   if(q.path){c.lineWidth=q.bw;c.beginPath();for(const[a,b,cx,cy,x2,y2]of q.path){c.moveTo(a,b);c.quadraticCurveTo(cx,cy,x2,y2)}c.stroke()}
+   if(q.bar){const[a,b,y,t]=q.bar,ox=q.ox||0;c.lineWidth=q.bw;c.beginPath();c.moveTo(a+ox,y+t);c.lineTo(b+ox,y-t);c.stroke()}
+   c.restore();
+  }
+  return cv;
+ });
+ const blobs=await Promise.all(canv.map(cv=>new Promise(res=>cv.toBlob(res,'image/png'))));
+ if(my!==tok)return;
+ urls.forEach(u=>URL.revokeObjectURL(u));urls=blobs.map(b=>URL.createObjectURL(b));
+ $('#cnt').textContent=t('pages',canv.length);
+ $('#pages').innerHTML=urls.map((u,i)=>`<figure><img src="${u}" alt="${t('alt',i+1)}" width="${W}" height="${H}"><figcaption>${t('page',i+1)}</figcaption></figure>`).join('');
+}
+
+/* downloads */
+let dl=null;
+const say=t=>{$('#msg').textContent=t};
+const err=e=>{const c=e&&e.code;say(t(c==='declined'?'declined':c==='rate_limited'?'rate':c==='host_unavailable'?'host':'fail'))};
+$('#png').addEventListener('click',async()=>{
+ if(!dl)return;
+ for(let i=0;i<canv.length;i++){
+  if(canv.length>1)say(t('saving',i+1,canv.length));
+  const bl=await new Promise(r=>canv[i].toBlob(r,'image/png'));
+  try{await dl.save({filename:canv.length>1?`${t('file')}-${i+1}.png`:t('file')+'.png',data:bl})}catch(e){err(e);return}
+ }
+ say(t('saved'));
+});
+$('#pdf').addEventListener('click',()=>{
+ if(!dl)return;if(!window.jspdf){say(t('pdfwait'));return}
+ const d=new jspdf.jsPDF({unit:'mm',format:'a4'});
+ canv.forEach((cv,i)=>{if(i)d.addPage();d.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)});
+ dl.save({filename:t('file')+'.pdf',data:d.output('blob')}).then(()=>say(t('saved')),err);
+});
+const p=window.claude&&window.claude.use&&window.claude.use('downloads');
+if(p)p.then(d=>{dl=d;if(d){$('#pdf').hidden=$('#png').hidden=false}else say(t('hold'))}).catch(()=>{});
+else{/* standalone (e.g. Vercel): ordinary browser downloads */
+ dl={save:({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),l=document.createElement('a');l.href=u;l.download=filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve({status:'saved'})}};
+ $('#pdf').hidden=$('#png').hidden=false;
+}
+
+/* donation dialog */
+const dlg=$('#dlg');
+$('#give').addEventListener('click',()=>{try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}});
+$('#dclose').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+ let ok=false;try{await navigator.clipboard.writeText(b.dataset.copy);ok=true}catch(x){
+  const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}
+ if(ok){b.textContent=t('copied');b.classList.add('ok');setTimeout(()=>{b.textContent=t('copy');b.classList.remove('ok')},1800)}
+});
+
+sync();render();
+}
+</script>
+</body>
+</html>
